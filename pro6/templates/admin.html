@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - VoteCast{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Admin Control Panel</h1>
+        <p>Manage candidates and view live election statistics.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Total Voters</h3>
+            <p>{{ total_voters }}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fa-solid fa-check-to-slot"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Votes Cast</h3>
+            <p>{{ total_votes }}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon" style="background: #FEF3C7; color: #D97706;">
+            <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="stat-details">
+            <h3>Turnout</h3>
+            <p>{% if total_voters > 0 %}{{ ((total_votes / total_voters) * 100)|round(1) }}{% else %}0{% endif %}%</p>
+        </div>
+    </div>
+</div>
+
+<div class="layout-grid">
+    <!-- Candidates List & Results -->
+    <div class="main-col">
+        <h2 style="margin-bottom: 1rem; color: var(--text-dark);"><i class="fa-solid fa-ranking-star"></i> Live
+            Standings</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Candidate Status</th>
+                        <th>Party</th>
+                        <th style="text-align: right;">Votes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">{{ result.name }}</div>
+                            <div class="progress-container">
+                                {% set pct = (result.vote_count / total_votes * 100) if total_votes > 0 else 0 %}
+                                <div class="progress-bar" style="width: {{ pct }}%"></div>
+                            </div>
+                        </td>
+                        <td>{{ result.party }}</td>
+                        <td style="text-align: right;">
+                            <span class="vote-count">{{ result.vote_count }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: var(--text-light); padding: 2rem;">
+                            No candidates found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Candidate Form -->
+    <div class="side-col">
+        <h2 style="margin-bottom: 1rem; color: var(--text-dark);"><i class="fa-solid fa-user-plus"></i> Add Candidate
+        </h2>
+        <div class="card">
+            <form method="POST" action="{{ url_for('add_candidate') }}">
+                <div class="form-group">
+                    <label for="name" class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="party" class="form-label">Party Affiliation</label>
+                    <input type="text" class="form-control" id="party" name="party" required placeholder="Independent">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                    <i class="fa-solid fa-plus"></i> Add to Ballot
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Results - VoteCast{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; display: block;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-square-poll-vertical"></i> Election
+        Results</h1>
+    <p>Live vote counts for all candidates</p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="table-wrapper" style="margin-bottom: 0; box-shadow: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate Overview</th>
+                    <th>Party</th>
+                    <th style="text-align: right;">Total Votes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set ns = namespace(max_votes=0) %}
+                {% for result in results %}
+                {% if result.vote_count > ns.max_votes %}
+                {% set ns.max_votes = result.vote_count %}
+                {% endif %}
+                {% endfor %}
+
+                {% for result in results %}
+                <tr>
+                    <td style="width: 50px;">
+                        {% if loop.index == 1 and result.vote_count > 0 %}
+                        <div style="color: #F59E0B; font-size: 1.5rem;"><i class="fa-solid fa-crown"></i></div>
+                        {% else %}
+                        <div style="font-weight: 700; color: var(--text-light); font-size: 1.25rem;">#{{ loop.index }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="font-weight: 600; font-size: 1.125rem;">{{ result.name }}</div>
+                        <div class="progress-container" style="height: 6px;">
+                            {% set pct = (result.vote_count / ns.max_votes * 100) if ns.max_votes > 0 else 0 %}
+                            <div class="progress-bar"
+                                style="width: {{ pct }}%; {% if loop.index == 1 %}background-color: var(--secondary);{% endif %}">
+                            </div>
+                        </div>
+                    </td>
+                    <td><span
+                            style="background: var(--background); padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.875rem;">{{
+                            result.party }}</span></td>
+                    <td style="text-align: right;">
+                        <span class="vote-count"
+                            style="font-size: 1.25rem; {% if loop.index == 1 %}background-color: #D1FAE5; color: var(--secondary);{% endif %}">{{
+                            result.vote_count }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--text-light); padding: 3rem;">
+                        <i class="fa-solid fa-inbox"
+                            style="font-size: 2rem; margin-bottom: 1rem; display: block; opacity: 0.5;"></i>
+                        No results available yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

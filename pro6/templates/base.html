@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Voting System{% end endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <i class="fa-solid fa-check-to-slot"></i> VoteCast
+        </a>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                {% if session.get('is_admin') %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link">Dashboard</a>
+                    <a href="{{ url_for('public_results') }}" class="nav-link">Results</a>
+                {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">Vote</a>
+                {% endif %}
+                <span class="nav-link"><i class="fa-regular fa-user"></i> {{ session.get('voter_id') }}</span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                <a href="{{ url_for('register') }}" class="nav-link">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="flash-container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">
+                            {% if category == 'success' %}<i class="fa-solid fa-circle-check"></i>
+                            {% elif category == 'danger' %}<i class="fa-solid fa-circle-exclamation"></i>
+                            {% elif category == 'warning' %}<i class="fa-solid fa-triangle-exclamation"></i>
+                            {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Dismiss flash messages after 5 seconds
+        setTimeout(function() {
+            var flashes = document.querySelectorAll('.flash');
+            flashes.forEach(function(flash) {
+                flash.style.opacity = '0';
+                setTimeout(function() { flash.style.display = 'none'; }, 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

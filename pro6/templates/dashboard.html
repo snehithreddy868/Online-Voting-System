@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - VoteCast{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Voting Dashboard</h1>
+        <p>Select your preferred candidate to cast your vote.</p>
+    </div>
+    {% if has_voted %}
+    <div class="voted-badge">
+        <i class="fa-solid fa-check-double"></i> Vote Cast Successfully
+    </div>
+    {% endif %}
+</div>
+
+{% if has_voted %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <div style="font-size: 4rem; color: var(--secondary); margin-bottom: 1rem;">
+        <i class="fa-solid fa-clipboard-check"></i>
+    </div>
+    <h2 style="font-size: 2rem; margin-bottom: 1rem;">Thank you for voting!</h2>
+    <p style="color: var(--text-light); margin-bottom: 2rem;">Your vote has been securely recorded in the system.</p>
+    <a href="{{ url_for('logout') }}" class="btn btn-outline">Sign Out</a>
+</div>
+{% else %}
+{% if candidates %}
+<form method="POST" action="{{ url_for('vote') }}" id="voteForm">
+    <div class="candidate-grid">
+        {% for candidate in candidates %}
+        <label class="candidate-card" tabindex="0">
+            <input type="radio" name="candidate_id" value="{{ candidate.id }}" required>
+            <div class="radio-custom"></div>
+
+            <div class="candidate-icon">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <h3 class="candidate-name">{{ candidate.name }}</h3>
+            <div class="candidate-party">
+                <i class="fa-solid fa-flag"></i> {{ candidate.party }}
+            </div>
+        </label>
+        {% endfor %}
+    </div>
+
+    <div class="vote-actions" id="submitAction" style="display: none;">
+        <button type="submit" class="btn btn-primary" id="submitVoteBtn">
+            Confirm Vote <i class="fa-solid fa-check"></i>
+        </button>
+    </div>
+</form>
+{% else %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <div style="font-size: 4rem; color: var(--text-light); margin-bottom: 1rem; opacity: 0.5;">
+        <i class="fa-solid fa-users-slash"></i>
+    </div>
+    <h2>No Candidates Available</h2>
+    <p style="color: var(--text-light);">The election administrator hasn't added any candidates yet.</p>
+</div>
+{% endif %}
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const cards = document.querySelectorAll('.candidate-card');
+        const submitAction = document.getElementById('submitAction');
+
+        cards.forEach(card => {
+            const input = card.querySelector('input[type="radio"]');
+
+            // Allow keyboard navigation (Enter/Space to select)
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    input.click();
+                }
+            });
+
+            input.addEventListener('change', () => {
+                // Remove selected class from all
+                cards.forEach(c => c.classList.remove('selected'));
+                // Add to current
+                if (input.checked) {
+                    card.classList.add('selected');
+                    // Show submit button with animation
+                    submitAction.style.display = 'flex';
+                    submitAction.style.animation = 'slideIn 0.3s ease-out forwards';
+                }
+            });
+        });
+
+        // Confirmation dialogue
+        const voteForm = document.getElementById('voteForm');
+        if (voteForm) {
+            voteForm.addEventListener('submit', (e) => {
+                if (!confirm("Are you sure? Once cast, your vote cannot be changed.")) {
+                    e.preventDefault();
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

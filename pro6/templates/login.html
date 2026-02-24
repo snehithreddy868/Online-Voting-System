@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Login - VoteCast{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-header">
+            <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <h2>Welcome Back</h2>
+            <p>Enter your details to access the platform</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="voter_id" class="form-label">Voter ID</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-id-card"
+                        style="position: absolute; top: 14px; left: 14px; color: var(--text-light);"></i>
+                    <input type="text" class="form-control" id="voter_id" name="voter_id" placeholder="e.g. VOTE12345"
+                        required style="padding-left: 2.5rem;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock"
+                        style="position: absolute; top: 14px; left: 14px; color: var(--text-light);"></i>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="••••••••"
+                        required style="padding-left: 2.5rem;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Sign In <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="auth-link">
+            Don't have an account? <a href="{{ url_for('register') }}">Register here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
